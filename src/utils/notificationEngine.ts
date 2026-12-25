@@ -10,6 +10,8 @@ import { calculateForecastGPA } from "./gpaForecast";
 
 import { getOverdueAssignments, } from "./analytics";
 
+import { COURSE_THRESHOLDS } from "../engines/features/CourseEngine/constants/thresholds";
+
 // export type NotificationPriority =
 //   | "critical"
 //   | "warning"
@@ -37,97 +39,55 @@ export function generateNotifications(
     )
   );
 
-  const overdue = 
-   getOverdueAssignments(
-     assignments
-   );
+  
 
-   if ( overdue > 0 ) {
+  const overdue = getOverdueAssignments(assignments);
 
+  if (overdue > 0) {
     notifications.push({
       id: crypto.randomUUID(),
-
-      title:
-        "Overdue Work",
-
-      message:
-        `${overdue} assignment${
-          overdue > 1 ? "s are" : " is"
-        } overdue.`,
-
-      priority:
-        "critical",
-
-      createdAt:
-        new Date().toISOString(),
-      
+  
+      ruleKey: "assignment-overdue",
+      title: "Overdue Work",
+  
+      message: `${overdue} ${
+        overdue === 1 ? "assignment is" : "assignments are"
+      } overdue.`,
+  
+      priority: "critical",
+  
+      createdAt: new Date().toISOString(),
+  
       read: false,
-      category: "assignment"
-    });
-   }
-
-
-   const upcoming =
-    assignments.filter(
-      (a) =>
-        !a.completed
-    ).length;
-
-  if (upcoming >= 5) {
-
-    notifications.push({
-      id: crypto.randomUUID(),
-
-      title:
-        "Heavy Workload",
-
-      message:
-        `${upcoming} active assignments require attention.`,
-
-      priority:
-        "warning",
-
-      createdAt:
-        new Date().toISOString(),
-
-      read: false,
-
-      category: "assignment"
+      status: "active",
+      category: "assignment",
     });
   }
+  
 
+  
+const activeAssignments = assignments.filter(
+  (assignment) => !assignment.completed
+).length;
 
-  const avgProgress =
-    courses.length > 0
-      ? courses.reduce(
-          (sum, c) =>
-            sum + c.progress,
-          0
-        ) / courses.length
-      : 0;
+if (activeAssignments >= 5) {
+  notifications.push({
+    id: crypto.randomUUID(),
 
-  if (avgProgress >= 80) {
+    ruleKey: "workload-heavy",
+    title: "Heavy Workload",
 
-    notifications.push({
-      id: crypto.randomUUID(),
+    message: `${activeAssignments} active assignments require attention.`,
 
-      title:
-        "Strong Progress",
+    priority: "warning",
 
-      message:
-        "You are ahead of schedule across most courses.",
+    createdAt: new Date().toISOString(),
 
-      priority:
-        "good",
-
-      createdAt:
-        new Date().toISOString(),
-        
-      read:false,
-
-      category: "course"
-    });
-  }
+    read: false,
+    status: "active",
+    category: "assignment",
+  });
+}
 
 
 
@@ -140,18 +100,16 @@ export function generateNotifications(
   
       id: crypto.randomUUID(),
   
-      title:
-        "Goal Achieved",  
-      message:
-        `Forecast GPA (${forecastGPA}) has reached your target GPA.`,  
-      priority:
-        "good",
+      ruleKey: "gpa-on-track",
+      title: "GPA Target on Track",
+      message: `Your forecast GPA (${forecastGPA}) meets your target GPA.`, 
+      priority: "good",
   
       createdAt:
         new Date().toISOString(),
   
       read: false,
-  
+      status: "active",
       category: "goal",
   
     });
@@ -172,20 +130,16 @@ export function generateNotifications(
 
       id: crypto.randomUUID(),
 
-      title:
-        "Goal Within Reach",
-
-      message:
-        `You are only ${gap.toFixed(1)} GPA points from your target.`,
-
-      priority:
-        "warning",
+      ruleKey: "goal-within-reach",
+      title: "Goal Within Reach",
+      message: `Your forecast is ${gap.toFixed(2)} GPA points below your target.`,
+      priority: "warning",
 
       createdAt:
         new Date().toISOString(),
 
       read: false,
-
+      status: "active",
       category: "goal",
 
     });
@@ -193,10 +147,9 @@ export function generateNotifications(
 }
 
 
-    const lowCourse =
-      courses.find(
+      const lowCourse = courses.find(
         (course) =>
-          course.progress < 50
+          course.progress <= COURSE_THRESHOLDS.AT_RISK
       );
 
       if (lowCourse) {
@@ -205,20 +158,16 @@ export function generateNotifications(
       
           id: crypto.randomUUID(),
       
-          title:
-            "Course Risk Alert",
-      
-          message:
-            `${lowCourse.name} is below 50% progress.`,
-      
-          priority:
-            "critical",
+          ruleKey: "course-at-risk",
+          title: "Course Risk Alert",
+          message: `${lowCourse.name} has reached the at-risk progress threshold (${COURSE_THRESHOLDS.AT_RISK}%).`,
+          priority: "critical",
       
           createdAt:
             new Date().toISOString(),
       
           read: false,
-      
+          status: "active",
           category: "course",
       
         });
@@ -227,3 +176,73 @@ export function generateNotifications(
 
   return notifications;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  //  const upcoming =
+  //   assignments.filter(
+  //     (a) =>
+  //       !a.completed
+  //   ).length;
+
+  // if (upcoming >= 5) {
+
+  //   notifications.push({
+  //     id: crypto.randomUUID(),
+
+  //     title:
+  //       "Heavy Workload",
+
+  //     message:
+  //       `${upcoming} active assignments require attention.`,
+
+  //     priority:
+  //       "warning",
+
+  //     createdAt:
+  //       new Date().toISOString(),
+
+  //     read: false,
+
+  //     category: "assignment"
+  //   });
+  // }
+
+
+  // const avgProgress =
+  //   courses.length > 0
+  //     ? courses.reduce(
+  //         (sum, c) =>
+  //           sum + c.progress,
+  //         0
+  //       ) / courses.length
+  //     : 0;
+
+  // if (avgProgress >= 80) {
+
+  //   notifications.push({
+  //     id: crypto.randomUUID(),
+
+  //     title: "Strong Progress",
+  //     message: "You are ahead of schedule across most courses.",
+  //     priority: "good",
+
+  //     createdAt:
+  //       new Date().toISOString(),
+        
+  //     read:false,
+
+  //     category: "course"
+  //   });
+  // }

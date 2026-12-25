@@ -164,8 +164,6 @@ export interface AcademicInsight  {
 
   description: string;
 
-  confidence: number;
-
   importance:
     | "critical"
     | "high"
@@ -177,6 +175,8 @@ export interface AcademicInsight  {
   // relatedAssignment?: Assignment;
 
   // createdAt: string;
+
+  // confidence: number;
 
 
 };

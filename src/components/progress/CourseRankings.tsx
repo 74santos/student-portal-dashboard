@@ -54,26 +54,29 @@ export default function CourseRankings() {
 
               <div className="ranking-left">
 
-                <span className="ranking-position">
+                 <div>
+                      <span className="ranking-position">
 
-                  {/* <FiAward /> */}
+                        {/* <FiAward /> */}
 
-                  #{index + 1}
+                        #{index + 1}
 
-                </span>
+                      </span>
+                   
+                      <span className="ranking-name">
+                        {course.name}
+                      </span>
+                    </div>
 
-                <span className="ranking-name">
-                  {course.name}
-                </span>
-
-
-                <strong className="ranking-score">
-                {score}
-              </strong>
-
+                    
+                    
               </div>
 
-             
+              <div>
+
+              <strong className="ranking-score">
+                      {score}
+              </strong>
 
               <span
                 className={`ranking-status ${
@@ -86,6 +89,7 @@ export default function CourseRankings() {
                 {status}
 
               </span>
+              </div>
 
             </div>
 

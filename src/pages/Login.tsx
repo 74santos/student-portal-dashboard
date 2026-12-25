@@ -9,12 +9,8 @@ import { ImEye, ImEyeBlocked } from "react-icons/im";  // Import the icons
 // import {mockUser} from "../types/mockUser"
 
 import { findStudentPortalAccount } from "../utils/studentPortalAccounts";
-
+import { isStudentProfile } from "../utils/validation";
 import { getUserStorageKey, } from "../utils/userStorage";
-
-import type { StudentProfile } from "../types/student";
-
-
 
 
 
@@ -29,13 +25,13 @@ export default function Login() {
 
   if (!ctx) return null;
 
-  const { setIsAuthenticated, setUser, setStudent  } = ctx;
+  const { setUser, setStudent  } = ctx;
 
   
 
 
   const handleSubmit = (
-    e: React.SyntheticEvent
+    e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
   
@@ -65,18 +61,20 @@ export default function Login() {
     
     if (savedStudent) {
       try {
-        const currentStudent: StudentProfile =
-        JSON.parse( savedStudent );
-
-        setStudent(currentStudent);
+        const currentStudent: unknown =
+          JSON.parse(savedStudent);
+    
+        if (isStudentProfile(currentStudent)) {
+          setStudent(currentStudent);
+        } else {
+          setStudent(account.student);
+        }
       } catch {
         setStudent(account.student);
       }
     } else {
-        setStudent(account.student);
+      setStudent(account.student);
     }
-
-    setIsAuthenticated(true);
   
     navigate("/dashboard");
   };

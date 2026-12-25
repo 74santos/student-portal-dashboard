@@ -4,12 +4,12 @@ import {
   FiSearch,
   FiShield,
   FiShieldOff,
-  FiLogOut,
 } from "react-icons/fi";
 
 import { useLocation } from "react-router-dom";
 import ThemeDropdown from "../ui/ThemeDropdown";
-import Notifications from "../ui/Notifications"
+import Notifications from "../ui/Notifications";
+import Avatar from "../ui/Avatar";
 import { AppContext } from "../../context/AppContext";
 
 import GlobalSearch from "../search/GlobalSearch"
@@ -25,7 +25,6 @@ export default function Topbar() {
     setSecure,
     globalSearch,
     setGlobalSearch,
-    logout,
   } = ctx;
 
   const location = useLocation();
@@ -206,7 +205,9 @@ export default function Topbar() {
 
         <ThemeDropdown />
 
-        <div className="user-avatar">
+        <Avatar />
+
+        {/* <div className="user-avatar">
         {
           student?.name
             ?.split(" ")
@@ -225,7 +226,7 @@ export default function Topbar() {
         >
           <FiLogOut />
           Logout
-        </button>
+        </button> */}
 
 
       </div>

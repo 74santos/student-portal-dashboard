@@ -28,7 +28,7 @@ export default function AcademicHealth() {
 
   const metrics = snapshot.metrics;
 
-  const attendance = 94;
+
 
   
 
@@ -50,11 +50,11 @@ export default function AcademicHealth() {
 
         </div>
 
-        <div className="health-score">
-
-          {metrics.healthScore}
-
+        <div className="academic-summary">
+          {/* <span>Academic Health Score</span> */}
+          <span className="health-score"> {metrics.healthScore} </span>
         </div>
+
 
       </div>
 
@@ -62,9 +62,10 @@ export default function AcademicHealth() {
 
         <div>
 
-          <span>
-            Assignment Completion
-          </span>
+          <div className="health-metrics-header">
+          <span> Assignment Completion </span>
+          <p>{metrics.completionRate}%</p>
+          </div>
 
           <div className="progress-bar">
 
@@ -82,9 +83,10 @@ export default function AcademicHealth() {
 
         <div>
 
-          <span>
-            Course Progress
-          </span>
+         <div className="health-metrics-header" >
+          <span>  Course Progress </span>
+          <p>{metrics.averageProgress}%</p>
+         </div>
 
           <div className="progress-bar">
 
@@ -100,25 +102,7 @@ export default function AcademicHealth() {
 
         </div>
 
-        <div>
-
-          <span>
-            Attendance
-          </span>
-
-          <div className="progress-bar">
-
-            <div
-              className="progress-fill"
-              style={{
-                width:
-                  `${attendance}%`
-              }}
-            />
-
-          </div>
-
-        </div>
+    
 
       </div>
 
@@ -137,3 +121,14 @@ export default function AcademicHealth() {
 
   );
 }
+
+
+
+
+
+
+
+
+
+
+

@@ -1,4 +1,5 @@
 import type { StudentPortalAccount } from "../types/studentPortalAccount";
+import { isStudentPortalAccount } from "./validation";
 
 const STORAGE_KEY = "studentPortalAccounts";
 
@@ -10,11 +11,14 @@ export function getStudentPortalAccounts(): StudentPortalAccount[] {
   }
 
   try {
-    const accounts = JSON.parse(saved);
+    const accounts: unknown = JSON.parse(saved);
 
-    return Array.isArray(accounts)
-      ? accounts
-      : [];
+    if (!Array.isArray(accounts)) {
+      return [];
+    }
+
+    return accounts.filter(isStudentPortalAccount);
+
   } catch {
     return [];
   }

@@ -7,16 +7,32 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import type {
+  AcademicMetrics,
+} from "../../engines/features/AcademicEngine/types";
+
 import {
   academicTrendData,
 } from "../../utils/trends";
 
-export default function ProgressTrendChart() {
 
-  const latest =
-  academicTrendData[
-    academicTrendData.length - 1
-  ];
+interface ProgressTrendProps {
+  metrics: AcademicMetrics;
+}
+
+export default function ProgressTrendChart({
+  metrics,
+}: ProgressTrendProps) {
+
+  // const latest =
+  // academicTrendData[
+  //   academicTrendData.length - 1
+  // ];
+
+  const {
+    productivityScore,
+    completionRate,
+  } = metrics;
 
   return (
     // trend-card
@@ -42,12 +58,14 @@ export default function ProgressTrendChart() {
 
         <div className="trend-metric">
           <span>Completion: </span>
-          <strong>{latest?.completion ?? 0}%</strong>
+          {/* <strong>{latest?.completion ?? 0}%</strong> */}
+          <strong>{completionRate ?? 0}%</strong>
         </div>
 
         <div className="trend-metric">
           <span>Productivity: </span>
-          <strong>{latest?.productivity ?? 0}</strong>
+          {/* <strong>{latest?.productivity ?? 0}</strong> */}
+          <strong>{productivityScore ?? 0}</strong>
         </div>
 
         {/* <div className="trend-metric">
@@ -84,7 +102,11 @@ export default function ProgressTrendChart() {
 
         </LineChart>
 
+       
+
       </ResponsiveContainer>
+
+      {/* <small>Sample historical values shown for demonstration purposes.</small> */}
 
     </section>
 

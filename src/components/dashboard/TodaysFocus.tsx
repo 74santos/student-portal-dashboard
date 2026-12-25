@@ -42,36 +42,38 @@ export default function TodaysFocus() {
 
     <section className="dashboard-card">
 
-      <h2>
-        Today's Focus
-      </h2>
+      
 
       <div className="focus-stats">
 
-        <div>
-
-          <strong>
-            {overdue.length}
-          </strong>
-
+      <h2>
+        Today's Focus
+      </h2>
           <span>
-            Overdue
+              <div>
+
+                <strong>
+                  {overdue.length}
+                </strong>
+
+                <span>
+                  Overdue
+                </span>
+
+              </div>
+
+              <div>
+
+                <strong>
+                  {highPriority.length}
+                </strong>
+
+                <span>
+                  High Priority
+                </span>
+
+              </div>
           </span>
-
-        </div>
-
-        <div>
-
-          <strong>
-            {highPriority.length}
-          </strong>
-
-          <span>
-            High Priority
-          </span>
-
-        </div>
-
       </div>
 
       {nextTask && (

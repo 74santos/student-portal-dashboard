@@ -40,7 +40,7 @@ const { snapshot } = ctx;
 
  } = metrics;
 
- const nextDeadline = snapshot.summary.nextDeadline;
+
 
 
   return (
@@ -63,13 +63,14 @@ const { snapshot } = ctx;
 
         
 
-        <div className="overview-item">
+        {/* <div className="overview-item">
           <span>Next Deadline</span>
           <strong>
             {nextDeadline?.title ??
               "None"}
           </strong>
-        </div>
+        </div> */}
+        
 
         <div className="overview-item">
           <span>Workload</span>

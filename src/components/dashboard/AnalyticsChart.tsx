@@ -8,6 +8,8 @@ import {
   CartesianGrid,
 } from "recharts";
 
+import { formatDuration } from "../../utils/time";
+
 type Props = {
   data: {
     day: string;
@@ -51,10 +53,10 @@ export default function AnalyticsChart({ data }: Props) {
       <div className="analytics-header">
 
         <div>
-          <h2>Weekly Study Activity</h2>
+          <h2>Weekly Study Plan</h2>
 
           <p>
-            Your study consistency this week
+           Your scheduled study workload this week
           </p>
         </div>
 
@@ -80,24 +82,24 @@ export default function AnalyticsChart({ data }: Props) {
       <div className="analytics-summary">
 
         <div className="analytics-summary-item">
-          <span>Total Study</span>
+          <span>Total Planned</span>
           <strong>
-            {totalHours.toFixed(1)}h
+          {formatDuration(Math.round(totalHours * 60))}
           </strong>
         </div>
 
         <div className="analytics-summary-item">
-          <span>Daily Average</span>
+          <span>Daily Planned Average</span>
           <strong>
-            {averageHours.toFixed(1)}h
+          {formatDuration(Math.round(averageHours * 60))}
           </strong>
         </div>
 
         <div className="analytics-summary-item">
-          <span>Best Day</span>
+          <span>Busiest Day</span>
           <strong>
             {hasStudyActivity && bestDay
-              ? `${bestDay.day} · ${bestDay.hours}h`
+              ? `${bestDay.day} · ${formatDuration(Math.round(bestDay.hours * 60))}`
               : "No activity"}
           </strong>
         </div>
@@ -212,8 +214,8 @@ export default function AnalyticsChart({ data }: Props) {
                 marginBottom: "4px",
               }}
               formatter={(value) => [
-                `${value}h`,
-                "Study time",
+                formatDuration(Math.round(Number(value) * 60)),
+                "Planned study",
               ]}
             />
 

@@ -19,10 +19,12 @@ import {
 import {
   FiCheckCircle,
   FiCircle,
-  FiTrash2,
+  FiTrash,
   FiClock,
-  FiEdit2,
+  FiEdit,
 } from "react-icons/fi";
+
+
 
 import { useToast } from "../../types/useToast";
 
@@ -66,6 +68,12 @@ export default function AssignmentCard({
   const [editDueDate, setEditDueDate] =
     useState(assignment.dueDate);
 
+  const [editScheduledDate, setEditScheduledDate] =
+    useState(assignment.scheduledDate || "");
+
+  const [dueDateError, setDueDateError] =
+    useState("");
+
   const [editStartTime, setEditStartTime] =
     useState(
       assignment.startTime || ""
@@ -81,19 +89,28 @@ export default function AssignmentCard({
 
   const saveEdit = () => {
 
+    if (!editDueDate) {
+      setDueDateError("Please select an assignment due date.");
+      return;
+    }
+  
+    setDueDateError("");
+  
     updateAssignment({
       ...assignment,
-
-      title: editTitle,
+      title: editTitle.trim(),
       dueDate: editDueDate,
+      scheduledDate: editScheduledDate,
       startTime: editStartTime,
       duration: editDuration,
-
       priority: editPriority,
     });
-
-    showToast(`Assignment "${editTitle}" updated successfully!`, "success");
-
+  
+    showToast(
+      `Assignment "${editTitle}" updated successfully!`,
+      "success"
+    );
+  
     setEditing(false);
   };
 
@@ -156,7 +173,7 @@ export default function AssignmentCard({
           }}
         >
 
-          <FiEdit2 />
+          <FiEdit size={18}/>
 
         </button>
 
@@ -164,7 +181,7 @@ export default function AssignmentCard({
           className="assignment-delete"
           onClick={handleDelete}
         >
-          <FiTrash2 />
+          <FiTrash />
 
         </button>
 
@@ -191,18 +208,33 @@ export default function AssignmentCard({
 
           <input
             type="date"
-            value={formatDateForInput(
-              editDueDate
-            )}
-            onClick={(e) =>
-              e.stopPropagation()
-            }
-            onChange={(
-              e: React.ChangeEvent<HTMLInputElement>
-            ) =>
-              setEditDueDate(
-                e.target.value
-              )
+            required
+            value={formatDateForInput(editDueDate)}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              setEditDueDate(e.target.value);
+              setDueDateError("");
+            }}
+          />
+
+          {dueDateError && (
+            <p className="form-error" role="alert">
+              {dueDateError}
+            </p>
+          )}
+          
+
+          <label>
+            Scheduled Study Date
+          </label>
+
+          <input
+            type="date"
+            required
+            value={formatDateForInput(editScheduledDate)}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) =>
+              setEditScheduledDate(e.target.value)
             }
           />
 

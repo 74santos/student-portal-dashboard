@@ -17,10 +17,11 @@ export function buildDashboardHero(
             ? "Good Afternoon"
             : "Good Evening";
 
-    const studentName =
+    const studentName = snapshot.student.name?.trim() || "Student";
         // snapshot.student.firstName ??
-        snapshot.student.name ??
-        "Student";
+
+        // snapshot.student.name ??
+        // "Student";
 
     return {
 

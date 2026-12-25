@@ -4,78 +4,95 @@ import {
   FiCheckCircle,
 } from "react-icons/fi";
 
-
-import type {
-  NotificationItem,
-} from "../../types";
+import type { NotificationItem } from "../../types";
 
 type Props = {
   notification: NotificationItem;
+  onMarkAsRead: (id: string) => void;
 };
-
 
 export default function NotificationCard({
   notification,
-}: Props) {
+  onMarkAsRead,
+}: Props)  {
 
+  const isResolved =
+    notification.status === "resolved";
 
   const iconMap: Record<
     NotificationItem["priority"],
     React.ReactNode
   > = {
-
-    critical:
-      <FiAlertCircle />,
-
-    warning:
-      <FiTrendingUp />,
-
-    good:
-      <FiCheckCircle />,
-
+    critical: <FiAlertCircle />,
+    warning: <FiTrendingUp />,
+    good: <FiCheckCircle />,
   };
 
   return (
-
     <div
-      className={`notification-card ${
-        notification.priority
-      }`}
+    className={`notification-card ${
+      isResolved ? "resolved" : notification.priority
+    } ${
+      notification.read || isResolved ? "read" : "unread"
+    }`}
     >
-
       <div className="notification-top">
 
-      <span className="notif-priority">
+        <span className="notif-priority">
+          {isResolved
+            ? <FiCheckCircle />
+            : iconMap[notification.priority]}
+        </span>
 
-        {
-          iconMap[
-            notification.priority
-          ]
-        }
+        <h3>{notification.title}</h3>
 
-      </span>
+        <span className="notif-category">
+          {notification.category}
+        </span>
 
-      <h3>
-        {notification.title}
-      </h3>
-
-      <span className="notif-category">
-        {notification.category}
-      </span>
+        {isResolved ? (
+          <span className="notification-resolved-status">
+            <FiCheckCircle />
+            Resolved
+          </span>
+        ) : !notification.read ? (
+          <button
+            type="button"
+            className="notification-mark-read"
+            onClick={() => onMarkAsRead(notification.id)}
+          >
+            Mark as read
+          </button>
+        ) : (
+          <span className="notification-read-status">
+            <FiCheckCircle />
+            Read
+          </span>
+        )}
 
       </div>
 
       <p>
-        {notification.message}
+        {isResolved &&
+        notification.ruleKey === "assignment-overdue"
+          ? "This overdue alert is no longer active."
+          : notification.message}
       </p>
 
       <small>
         {new Date(
-          notification.createdAt
-        ).toLocaleString()}
+          isResolved && notification.resolvedAt
+            ? notification.resolvedAt
+            : notification.createdAt
+        ).toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })}
       </small>
 
     </div>
-
   );
-}
+};

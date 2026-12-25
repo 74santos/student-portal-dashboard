@@ -33,7 +33,7 @@ export function HeaderSection({
 
             <Button
 
-                className="primary"
+                // className="primary"
 
                 onClick={onAdd}
 

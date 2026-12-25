@@ -1,12 +1,9 @@
-
-
 import { parseLocalDate } from "../../../../utils/date";
 
-import type {  Assignment } from "../../../../types";
+import type { Assignment } from "../../../../types";
 import type { WeeklyStudyPoint } from "../types";
 
 export function buildWeeklyStudyDataset(
-  
   assignments: Assignment[]
 ): WeeklyStudyPoint[] {
   const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -16,29 +13,35 @@ export function buildWeeklyStudyDataset(
   );
 
   // Scheduled academic work from assignments
-  (assignments || []).forEach((assignment) => {
-    if (!assignment.startTime || !assignment.duration) return;
+  assignments.forEach((assignment) => {
+    const scheduledDate =
+      assignment.scheduledDate || assignment.dueDate;
+
+    if (!scheduledDate || !assignment.startTime || !assignment.duration) {
+      return;
+    }
 
     const duration = Number(assignment.duration);
 
     if (!Number.isFinite(duration) || duration <= 0) return;
 
-    try {
-      const dateOnly = assignment.startTime.split("T")[0];
-      const date = parseLocalDate(dateOnly);
+    const date = parseLocalDate(scheduledDate);
 
-      if (isNaN(date.getTime())) return;
+    if (isNaN(date.getTime())) return;
 
-      const dayIndex = date.getDay();
-      const dayName =
-        dayNames[dayIndex === 0 ? 6 : dayIndex - 1];
+    const dayIndex = date.getDay();
 
-      const currentHours = hoursMap.get(dayName) ?? 0;
+    const dayName =
+      dayNames[dayIndex === 0 ? 6 : dayIndex - 1];
 
-      hoursMap.set(dayName, currentHours + duration);
-    } catch {
-      // Ignore invalid assignment dates.
-    }
+    const currentHours = hoursMap.get(dayName) ?? 0;
+
+    const durationInHours = duration / 60;
+
+    hoursMap.set(
+      dayName,
+      currentHours + durationInHours
+    );
   });
 
   // Activity records currently represent events, not duration.
@@ -51,6 +54,7 @@ export function buildWeeklyStudyDataset(
       Math.round((hoursMap.get(day) ?? 0) * 10) / 10,
   }));
 }
+
 
 
 

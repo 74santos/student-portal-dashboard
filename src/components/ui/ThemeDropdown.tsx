@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useRef, useEffect } from "react";
 
 import { AppContext } from "../../context/AppContext";
 
@@ -23,6 +23,27 @@ export default function ThemeDropdown() {
   const [open, setOpen] =
     useState(false);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+    if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        setOpen(false);
+    }
+    };
+
+    if (open) {
+    document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+    };
+}, [open]);
+
+
+
   const themeMap = {
     light: <FiSun />,
     dark: <FiMoon />,
@@ -30,7 +51,7 @@ export default function ThemeDropdown() {
   };
 
   return (
-    <div className="theme-dropdown">
+    <div className="theme-dropdown" ref={panelRef}>
 
       <button
         className="topbar-icon-btn"

@@ -18,6 +18,8 @@ export default function AddAssignmentForm({ onClose }: Props) {
 
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [scheduledDate, setScheduledDate] = useState("");
+  const [dueDateError, setDueDateError] = useState("");
   const [priority, setPriority] =
     useState<"low" | "medium" | "high">("medium");
 
@@ -30,37 +32,55 @@ export default function AddAssignmentForm({ onClose }: Props) {
   const [ duration, setDuration  ] = useState(60);
   
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    if (!title || !dueDate || !startTime) {
-      showToast("Please fill in all required fields.", "error");
+  
+    if (!title.trim()) {
+      showToast("Assignment title cannot be empty.", "error");
       return;
     }
-
+  
+    if (!dueDate) {
+      setDueDateError("Please select an assignment due date.");
+      return;
+    }
+  
+    if (!startTime) {
+      showToast("Please select a start time.", "error");
+      return;
+    }
+  
+    setDueDateError("");
+  
     const newAssignment: Assignment = {
       id: crypto.randomUUID(),
       title: title.trim(),
       dueDate,
+      scheduledDate,
       startTime,
       duration,
       priority,
       completed: false,
       courseId,
     };
-
+  
     addAssignment(newAssignment);
-    showToast(`Assignment "${title}" added successfully!`, "success");
-
-
+  
+    showToast(
+      `Assignment "${title.trim()}" added successfully!`,
+      "success"
+    );
+  
     // Reset form
     setTitle("");
     setDueDate("");
+    setScheduledDate("");
+    setDueDateError("");
     setStartTime("");
     setDuration(60);
     setPriority("medium");
     setCourseId(courses[0]?.id || "");
-
+  
     onClose?.();
   };
 
@@ -71,22 +91,59 @@ export default function AddAssignmentForm({ onClose }: Props) {
 
       <input
         type="text"
+        required
         placeholder="Assignment Title"
         value={title}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
           setTitle(e.target.value)
         }
       />
+      
+
+      <div className="form-group">
+
+      <label>
+        Due Date <span aria-hidden="true">*</span>
+      </label>
 
       <input
         type="date"
         required
         value={dueDate}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          setDueDate(e.target.value)
+        onChange={(e) => {
+          setDueDate(e.target.value);
+          setDueDateError("");
+        }}
+        aria-invalid={Boolean(dueDateError)}
+        aria-describedby={
+          dueDateError ? "add-assignment-due-date-error" : undefined
         }
       />
 
+      {dueDateError && (
+        <p
+          id="add-assignment-due-date-error"
+          className="form-error"
+          role="alert"
+        >
+          {dueDateError}
+        </p>
+      )}
+
+      </div>
+
+      <div className="form-group">
+      <label>
+        Scheduled Study Date <span aria-hidden="true">*</span>
+      </label>
+
+      <input
+        type="date"
+        required
+        value={scheduledDate}
+        onChange={(e) => setScheduledDate(e.target.value)}
+      />
+    </div>
 
       <div className="form-row">
 

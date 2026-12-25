@@ -53,11 +53,11 @@ export default function PerformanceSummary({
 
         </div>
 
-        <div className="health-score">
-
-          {healthScore}
-
+        <div className="academic-summary">
+          <span>Academic Health Score</span>
+          <span className="health-score"> {healthScore} </span>
         </div>
+
 
       </div>
 

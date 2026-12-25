@@ -24,10 +24,10 @@ export function buildDashboardOverview(
         snapshot.summary.nextDeadline;
            
     const summary =
-        buildExecutiveSummary(snapshot)
+        buildExecutiveSummary(snapshot);
 
     const health =
-        buildHealthPresentation( snapshot.metrics.healthScore )
+        buildHealthPresentation(snapshot.metrics.healthScore);
 
   return {
 

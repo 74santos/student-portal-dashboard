@@ -2,6 +2,8 @@ import {
   FiMenu,
 } from "react-icons/fi";
 
+import { IoSchoolSharp } from "react-icons/io5";
+
 type Props = {
   setSidebarOpen:
     React.Dispatch<
@@ -15,7 +17,7 @@ export default function MobileHeader({
 
   return (
     <div className="mobile-header">
-      <h3>Student Portal</h3>
+      <IoSchoolSharp /> <h3>Student Portal</h3>
       <button
         className="mobile-menu-btn"
         onClick={() => setSidebarOpen(true)}

@@ -25,7 +25,7 @@ export default function AssignmentsPreview({ assignments }: Props) {
         new Date(a.dueDate).getTime() -
         new Date(b.dueDate).getTime()
     )
-    .slice(0, 5);
+    .slice(0, 4);
 
 
   // const assignments = [

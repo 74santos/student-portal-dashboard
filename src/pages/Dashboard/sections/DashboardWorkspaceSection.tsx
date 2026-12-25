@@ -11,9 +11,9 @@ export function DashboardWorkspaceSection() {
 
             <DashboardOverview />
 
-            <QuickActions />
-
             <TodaysFocus />
+
+            <QuickActions />
 
             <AcademicCoach />
 

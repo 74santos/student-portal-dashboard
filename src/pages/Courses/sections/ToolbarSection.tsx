@@ -42,7 +42,7 @@ export function ToolbarSection({
               </button>
 
               <Button
-                className="primary"
+                // className="primary"
                 onClick={onAdd}
               >
                 <FiPlus />

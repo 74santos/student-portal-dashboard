@@ -19,13 +19,24 @@ export default function RiskEngine() {
   } = ctx;
 
 
-  
-
   const risks =
     calculateCourseRisks(
       courses,
       assignments
-    );
+  );
+
+
+  const riskOrder: Record<string, number> = {
+    high: 0,
+    medium: 1,
+    low: 2,
+  };
+  
+  const topRisks = [...risks]
+    .sort((a, b) => (riskOrder[a.risk] ?? 99) - (riskOrder[b.risk] ?? 99))
+    .slice(0, 3);
+
+
 
   return (
 
@@ -41,7 +52,7 @@ export default function RiskEngine() {
 
       <div className="risk-list">
 
-        {risks.map((risk) => (
+        {topRisks.map((risk) => (
 
           <div
             key={risk.courseId}

@@ -12,7 +12,7 @@ export function buildAchievements(
   // 1. Perfect Completion
   if (metrics.completionRate === 100) {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "perfect-completion",
       title: "Perfect Completion",
       description: "All assignments have been completed.",
       unlocked: true,
@@ -22,9 +22,9 @@ export function buildAchievements(
   // 2. High Performer
   if (metrics.productivityScore >= 85) {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "high-performer",
       title: "High Performer",
-      description: "Productivity score is consistently high.",
+      description: "Current productivity score demonstrates strong performance.",
       unlocked: true,
     });
   }
@@ -32,7 +32,7 @@ export function buildAchievements(
   // 3. Consistent Learner
   if (metrics.studyConsistency === "Strong") {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "consistent-learner",
       title: "Consistent Learner",
       description: "Maintains a strong study routine.",
       unlocked: true,
@@ -42,7 +42,7 @@ export function buildAchievements(
   // 4. Academic Stability
   if (metrics.riskLevel === "Low" && metrics.healthScore >= 80) {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "academic-stability",
       title: "Academic Stability",
       description: "Maintains low risk and strong academic health.",
       unlocked: true,
@@ -52,7 +52,7 @@ export function buildAchievements(
   // 5. Course Master
   if (metrics.completedCourses >= 3) {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "course-master",
       title: "Course Master",
       description: "Completed multiple courses successfully.",
       unlocked: true,
@@ -62,7 +62,7 @@ export function buildAchievements(
   // 6. On Track Scholar
   if (metrics.forecastGPA >= 3.5) {
     achievements.push({
-      id: crypto.randomUUID(),
+      id: "on-track-scholar",
       title: "On Track Scholar",
       description: "Forecast GPA is meeting academic goals.",
       unlocked: true,

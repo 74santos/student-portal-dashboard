@@ -74,15 +74,14 @@ export function buildAcademicMetrics(
   // TODO:
  // Replace with real attendance tracking
 
-  const healthScore =
-  Math.round(
-    (
-      completionRate +
-      averageProgress +
-      attendance
-    ) / 3
-  );
 
+ const clampScore = (score: number) =>
+  Math.max(0, Math.min(100, Math.round(score)));
+
+
+  const healthScore = clampScore(
+    (completionRate + averageProgress + attendance) / 3
+  );
 
   const activityScore =
   Math.min(
@@ -90,16 +89,15 @@ export function buildAcademicMetrics(
     20
   );
 
-  const productivityScore =
-  Math.min(
-    100,
-    Math.round(
-      completionRate * 0.4 +
-      averageProgress * 0.3 +
-      activityScore -
-      overdueAssignments * 10
-    )
+
+  const productivityScore = clampScore(
+    completionRate * 0.4 +
+    averageProgress * 0.3 +
+    activityScore -
+    overdueAssignments * 5
   );
+
+
 
   const overallScore =
   Math.round(

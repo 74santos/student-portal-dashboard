@@ -3,6 +3,7 @@ import type {
   Assignment,
 } from "../../../../types";
 
+
 export function calculateCoursePerformance(
   course: Course,
   assignments: Assignment[]
@@ -10,7 +11,7 @@ export function calculateCoursePerformance(
 
   const courseAssignments =
     assignments.filter(
-      assignment =>
+      (assignment) =>
         assignment.courseId === course.id
     );
 
@@ -19,20 +20,23 @@ export function calculateCoursePerformance(
 
   const completed =
     courseAssignments.filter(
-      assignment =>
-        assignment.completed
+      (assignment) => assignment.completed
     ).length;
 
+  // Without assignment data, use course progress alone.
+  if (total === 0) {
+    return Math.round(course.progress);
+  }
+
   const completionRate =
-    total > 0
-      ? (completed / total) * 100
-      : 100;
+    (completed / total) * 100;
 
   return Math.round(
     course.progress * 0.6 +
     completionRate * 0.4
   );
 }
+
 
 
 export function getCoursePerformanceStatus(

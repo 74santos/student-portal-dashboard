@@ -1,18 +1,30 @@
+
 export function parseLocalDate(
   dateString: string
-) {
+): Date {
 
-  const [year, month, day] =
-    dateString
-      .split("-")
-      .map(Number);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
 
-  return new Date(
-    year,
-    month - 1,
-    day
-  );
+  if (!match) {
+    return new Date(NaN);
+  }
+
+  const [, yearString, monthString, dayString] = match;
+
+  const year = Number(yearString);
+  const month = Number(monthString);
+  const day = Number(dayString);
+
+  const date = new Date(year, month - 1, day);
+
+  const isValid =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+
+  return isValid ? date : new Date(NaN);
 }
+
 
 export function formatCoachDueDate(
   dueDate: string,
@@ -91,19 +103,24 @@ export function getAssignmentStatus(
     return "invalid";
   }
 
+
   const today = new Date();
 
-  today.setHours(0, 0, 0, 0);
-
-  date.setHours(0, 0, 0, 0);
-
-  const diff = Math.round(
-    (
-      date.getTime() -
-      today.getTime()
-    ) /
-    (1000 * 60 * 60 * 24)
+  const dateDay = Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
   );
+  
+  const todayDay = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+  
+  const diff =
+    (dateDay - todayDay) / (1000 * 60 * 60 * 24);
+  
 
 
 
@@ -177,24 +194,30 @@ export function getRelativeDay(
 }
 
 
+
 export function formatDateForInput(
   dateString?: string
-) {
+): string {
 
   if (!dateString) {
     return "";
   }
 
-  const date =
-    parseLocalDate(dateString);
+  const date = parseLocalDate(dateString);
 
   if (isNaN(date.getTime())) {
     return "";
   }
 
-  return date
-    .toISOString()
-    .split("T")[0];
+  const year = date.getFullYear();
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+  const day = String(
+    date.getDate()
+  ).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 

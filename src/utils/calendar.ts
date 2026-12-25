@@ -47,11 +47,14 @@ const HOUR_HEIGHT = 74;
 const events = assignments
     .filter(
       (assignment) =>
-        assignment.dueDate &&
+        (assignment.scheduledDate || assignment.dueDate) &&
         assignment.startTime
     )
     .map((assignment) => {
-      const fullDate = `${assignment.dueDate}T${assignment.startTime}`;
+      const calendarDate =
+        assignment.scheduledDate || assignment.dueDate;
+
+      const fullDate = `${calendarDate}T${assignment.startTime}`;
       const date = new Date(fullDate);
     
       const hours = date.getHours();

@@ -1,8 +1,9 @@
-import { createContext, useState, useEffect, useMemo ,type ReactNode } from "react";
+import { createContext, useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import type { Course, Assignment, Activity } from "../types";
 import { mockCourses, mockAssignments } from "../utils/helpers";
 
 import type { StudentProfile } from "../types/student";
+import { isStudentProfile, isUser, getValidNotifications, } from "../utils/validation";
 import { mockStudent } from "../types/mockStudent";
 import type { NotificationItem } from "../types";
 
@@ -28,6 +29,7 @@ import type {AssignmentModel} from "../engines/features/AssignmentEngine/types"
 import {
   generateNotifications,
 } from "../utils/notificationEngine";
+import { reconcileNotifications } from "../utils/notificationReconciliation";
 
 type AppContextType = {
  
@@ -36,7 +38,7 @@ type AppContextType = {
   setTheme: (t: "light" | "dark" | "system") => void;
 
   isAuthenticated: boolean;
-  setIsAuthenticated: (v: boolean) => void;
+ 
 
   globalSearch: string;
   setGlobalSearch:
@@ -98,6 +100,8 @@ type AppContextType = {
       | "warning"
   ) => void;
 
+  markActivityAsRead: (id: string) => void;
+
   updateCourse: (updated: Course) => void;
   deleteCourse: (id: string ) => void;
 
@@ -137,89 +141,90 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ searchQuery,  setSearchQuery ] = useState("");
 
 
-  const [user, setUser] =
-  useState<User | null>(() => {
-
-    const saved =
-      localStorage.getItem(
-        "user"
-      );
+  const [user, setUser] = useState<User | null>(() => {
+    const saved = localStorage.getItem("user");
   
-    return saved
-      ? JSON.parse(saved)
-      : null;
-      // : mockUser;
+    if (!saved) return null;
   
+    try {
+      const parsedUser: unknown = JSON.parse(saved);
+  
+      return isUser(parsedUser) ? parsedUser : null;
+    } catch {
+      return null;
+    }
   });
 
 
-  const [student, setStudent] =
-  useState<StudentProfile>(() => {
+const [student, setStudent] =
+useState<StudentProfile>(() => {
 
-    const savedUser =
-      localStorage.getItem("user");
+  const savedUser =
+    localStorage.getItem("user");
 
-    if (!savedUser) {
-      return mockStudent;
-    }
+  if (!savedUser) {
+    return mockStudent;
+  }
 
-    try {
-      const currentUser: User =
-        JSON.parse(savedUser);
+  try {
+    const currentUser: User =
+      JSON.parse(savedUser);
 
-      const savedStudent =
-        localStorage.getItem(
-          getUserStorageKey(
-            "student",
-            currentUser.id
-          )
-        );
+    const savedStudent =
+      localStorage.getItem(
+        getUserStorageKey(
+          "student",
+          currentUser.id
+        )
+      );
 
-      return savedStudent
-        ? JSON.parse(savedStudent)
+      if (!savedStudent) {
+        return mockStudent;
+      }
+      
+      const storedStudent: unknown =
+        JSON.parse(savedStudent);
+      
+      return isStudentProfile(storedStudent)
+        ? storedStudent
         : mockStudent;
 
-    } catch {
-      return mockStudent;
-    }
-  });
+  } catch {
+    return mockStudent;
+  }
+});
 
 
-  const [secure, setSecure] = useState(false); // Ninja 
+const [secure, setSecure] = useState(false); // Ninja 
 
-  const updateSecure = (value: boolean) => {
-    if (!user?.id) return;
-  
-    setSecure(value);
-  
-    localStorage.setItem(
-      getUserStorageKey("ninjaMode", user.id),
-      String(value)
-    );
-  };
+const updateSecure = (value: boolean) => {
+  if (!user?.id) return;
+
+  setSecure(value);
+
+  localStorage.setItem(
+    getUserStorageKey("ninjaMode", user.id),
+    String(value)
+  );
+};
 
 
   //The hydration effect will then reset the in-memory data.
+
   const logout = () => {
 
     setHydratedUserId(null);
   
-    setIsAuthenticated(false);
-  
-    setUser(null);
-  
-    localStorage.removeItem("isAuthenticated");
-  
+    setUser(null); //setUser(null) automatically makes isAuthenticated false once we derive it from user.
+
     localStorage.removeItem("user");
+    
   
   };
   
 
 
-  const [ isAuthenticated, setIsAuthenticated ] = useState(() => {
-    const saved = localStorage.getItem("isAuthenticated");
-      return saved === "true";
-  });
+  const isAuthenticated = user !== null;
 
 
   const [notifications, setNotifications] =
@@ -376,6 +381,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Chris ID   → Chris's data is loaded
   // Jay ID     → Jay's data is loaded
 
+  const initializedNotificationsUserId = useRef<string | null>(null);
+
 
     const snapshot = useMemo(
       () =>
@@ -469,6 +476,7 @@ const assignmentModel = useMemo (
       message,
       time: new Date().toISOString(),
       type,
+      read: false,
     };
   
     setActivities((prev) => [
@@ -477,7 +485,15 @@ const assignmentModel = useMemo (
     ].slice(0,50));
   };
 
-
+  const markActivityAsRead = (id: string) => {
+    setActivities((prev) =>
+      prev.map((activity) =>
+        activity.id === id
+          ? { ...activity, read: true }
+          : activity
+      )
+    );
+  };
 
 
   const addCourse = (course: Course) => {
@@ -536,41 +552,34 @@ const assignmentModel = useMemo (
       )
     );
  };
-  
- const toggleAssignment = (
-  id: string
-) => {
 
-  const assignment =
-    assignments.find(
-      (a) => a.id === id
-    );
+
+  
+ const toggleAssignment = (id: string) => {
+
+  const assignment = assignments.find(
+    (a) => a.id === id
+  );
 
   if (!assignment) return;
 
-  const updatedCompleted =
-    !assignment.completed;
+  const updatedCompleted = !assignment.completed;
 
   addActivity(
     updatedCompleted
       ? `Completed "${assignment.title}"`
       : `Reopened "${assignment.title}"`,
-    updatedCompleted
-      ? "completed"
-      : "warning"
+    updatedCompleted ? "completed" : "warning"
   );
 
-
-
   setAssignments((prev) =>
-    prev.map((assignment) =>
-      assignment.id === id
+    prev.map((item) =>
+      item.id === id
         ? {
-            ...assignment,
-            completed:
-              updatedCompleted,
+            ...item,
+            completed: !item.completed,
           }
-        : assignment
+        : item
     )
   );
 };
@@ -603,10 +612,36 @@ const assignmentModel = useMemo (
   };
 
 
-
+  
   useEffect(() => {
-     localStorage.setItem("isAuthenticated", String(isAuthenticated));
-  }, [isAuthenticated]);
+    if (!user) {
+      initializedNotificationsUserId.current = null;
+      return;
+    }
+  
+    if (hydratedUserId !== user.id) {
+      return;
+    }
+  
+    initializedNotificationsUserId.current = user.id;
+  
+    const generated = generateNotifications(
+      assignments,
+      courses,
+      student
+    );
+  
+    setNotifications((previous) =>
+      reconcileNotifications(previous, generated)
+    );
+  
+  }, [
+    user,
+    hydratedUserId,
+    assignments,
+    courses,
+    student,
+  ]);
 
 
   useEffect(() => {
@@ -711,25 +746,7 @@ const assignmentModel = useMemo (
 
 
 
-   useEffect(() => {
 
-    if (
-      notifications.length === 0
-    ) {
-  
-      setNotifications(
-  
-        generateNotifications(
-          assignments,
-          courses,
-          student
-        )
-  
-      );
-  
-    }
-  
-  }, []);
 
 
 
@@ -757,16 +774,17 @@ const assignmentModel = useMemo (
   const account =
     findStudentPortalAccountByEmail(user.email);
 
-  const savedStudent = localStorage.getItem(
-    getUserStorageKey("student", userId)
+    const savedStudent = localStorage.getItem(
+      getUserStorageKey("student", userId)
     );
-
+    
     if (savedStudent) {
       try {
-        const storedStudent: StudentProfile =
+        const storedStudent: unknown =
           JSON.parse(savedStudent);
-
+    
         if (
+          isStudentProfile(storedStudent) &&
           account &&
           storedStudent.id === account.student.id
         ) {
@@ -840,11 +858,22 @@ const assignmentModel = useMemo (
       const savedNotifications = localStorage.getItem(
         getUserStorageKey("notifications", userId)
       );
-  
+      
+      let parsedNotifications: unknown = [];
+      
+      if (savedNotifications) {
+        try {
+          parsedNotifications = JSON.parse(savedNotifications);
+        } catch (error) {
+          console.error(
+            "Failed to parse saved notifications:",
+            error
+          );
+        }
+      }
+      
       setNotifications(
-        savedNotifications
-          ? JSON.parse(savedNotifications)
-          : []
+        getValidNotifications(parsedNotifications)
       );
   
   
@@ -866,8 +895,8 @@ const assignmentModel = useMemo (
       setAssignments(mockAssignments);
       setActivities([]);
       setNotifications([]);
-  
-      setHydratedUserId(user.id);
+
+      setHydratedUserId(null);
     }
   
   }, [user]);
@@ -939,10 +968,10 @@ const assignmentModel = useMemo (
         updateCourse,
         deleteCourse,
         isAuthenticated,
-        setIsAuthenticated,
         assignments,
         activities,
         addActivity,
+        markActivityAsRead,
         clearActivities,
         addAssignment,
         updateAssignment,
@@ -957,75 +986,3 @@ const assignmentModel = useMemo (
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-     // targetGPA: number;
-  // setTargetGPA:
-  // React.Dispatch<
-  //   React.SetStateAction<number>
-  //   >;
-
-
-
-
-
-  // const [targetGPA, setTargetGPA] =
-  //   useState(() => {
-
-  //     const saved =
-  //       localStorage.getItem(
-  //         "targetGPA"
-  //       );
-
-  //     return saved
-  //       ? Number(saved)
-  //       : 3.8;
-
-  // });
-
-
-
-
-
-
-  // const [courses, setCourses] = useState<Course[]>(() => {
-  //   const saved = localStorage.getItem("courses");
-  //   try {
-  //     return saved ? JSON.parse(saved) : mockCourses;
-  //   } catch {
-  //     return mockCourses;
-  //   } 
-  // });
-
-
-
-
-   // useEffect(() => {
-  //   localStorage.setItem("student", JSON.stringify(student));
-  //  },[student]);
-
-
-  // useEffect(() =>{
-  //   localStorage.setItem("courses", JSON.stringify(courses));
-  //  },[courses]);
-
-
-  //  useEffect(() =>{
-  //   localStorage.setItem("assignments", JSON.stringify(assignments));
-  //  },[assignments]);
-
-  
-// useEffect(() =>{
-//   localStorage.setItem("notifications", JSON.stringify(notifications));
-//  },[notifications]);

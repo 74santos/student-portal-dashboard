@@ -33,13 +33,19 @@ export type Assignment = {
   id: string;
   title: string;
   courseId: string;
+
+  // Assignment deadline
   dueDate: string;
+
+  // Planned study session
+  scheduledDate?: string;
+  startTime?: string;
+  duration?: number;
+
   dueTime?: string;
+
   priority: "low" | "medium" | "high";
   completed: boolean;
-  
-  startTime?: string,
-  duration?: number,
 };
 
 export type AssignmentSort =
@@ -48,16 +54,17 @@ export type AssignmentSort =
   | "alphabetical";
 
 
-export type Activity = {
-  id: string;
-  message: string;
-  time: string;
-  type:
-    | "completed"
-    | "created"
-    | "deleted"
-    | "warning";
-};
+  export type Activity = {
+    id: string;
+    message: string;
+    time: string;
+    type:
+      | "completed"
+      | "created"
+      | "deleted"
+      | "warning";
+    read?: boolean;
+  };
 
 
 
@@ -99,8 +106,18 @@ export type Goal = {
 
 
 
+export type NotificationRuleKey =
+  | "assignment-overdue"
+  | "workload-heavy"
+  | "gpa-on-track"
+  | "goal-within-reach"
+  | "course-at-risk";
+
 export type NotificationItem = {
   id: string;
+
+  ruleKey?: NotificationRuleKey;
+
   title: string;
   message: string;
 
@@ -113,13 +130,17 @@ export type NotificationItem = {
 
   read: boolean;
 
+  status: "active" | "resolved";
+
+  resolvedAt?: string;
+
   category:
     | "assignment"
     | "course"
     | "system"
     | "goal"
     | "risk"
-    | "achievement"
+    | "achievement";
 };
 
 

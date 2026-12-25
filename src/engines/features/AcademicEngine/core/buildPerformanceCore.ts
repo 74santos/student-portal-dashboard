@@ -47,12 +47,6 @@ export function buildPerformanceCore(
         metrics.forecastGPA * 25,
     },
 
-    {
-      name: "Overall",
-      value:
-        metrics.overallScore,
-    },
-
   ] as const;
 
 

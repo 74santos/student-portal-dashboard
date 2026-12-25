@@ -82,7 +82,9 @@ export default function Progress() {
 
       
 
-      <ProgressTrendChart />
+      <ProgressTrendChart 
+        metrics={snapshot.metrics}
+      />
      
       </div>
 

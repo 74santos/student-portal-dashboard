@@ -63,14 +63,13 @@ export function getCompletedAssignments(
 }
 
 
+
 export function getActiveAssignments(
   assignments: Assignment[]
 ) {
-  return (
-    assignments.length
-    - getCompletedAssignments(assignments)
-    - getOverdueAssignments(assignments)
-  );
+  return assignments.filter(
+    (assignment) => !assignment.completed
+  ).length;
 }
 
 
@@ -82,3 +81,18 @@ export function getHighPriorityAssignments(
     (a) => a.priority === "high" && !a.completed
   ).length;
 }
+
+
+
+
+
+
+// export function getActiveAssignments(
+//   assignments: Assignment[]
+// ) {
+//   return (
+//     assignments.length
+//     - getCompletedAssignments(assignments)
+//     - getOverdueAssignments(assignments)
+//   );
+// }

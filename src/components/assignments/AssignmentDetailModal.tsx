@@ -36,6 +36,11 @@ export default function AssignmentDetailModal({
 
   const [title, setTitle] = useState(assignment.title);
   const [dueDate, setDueDate] = useState(assignment.dueDate);
+  const [scheduledDate, setScheduledDate] = useState(
+    assignment.scheduledDate || ""
+  );
+  const [scheduledDateError, setScheduledDateError] = useState("");
+  const [dueDateError, setDueDateError] = useState("");
   const [priority, setPriority] = useState(assignment.priority);
   const [startTime, setStartTime] = useState(assignment.startTime || "");
   const [duration, setDuration] = useState(assignment.duration || 60);
@@ -45,25 +50,49 @@ export default function AssignmentDetailModal({
       (c) => c.id === assignment.courseId
     );
 
+
   const handleSave = () => {
 
     if (!title.trim()) {
       showToast("Assignment title cannot be empty.", "error");
       return;
     }
+  
+    if (!dueDate) {
+      setDueDateError("Please select an assignment due date.");
+      return;
+    }
 
+    if (!scheduledDate) {
+      setScheduledDateError(
+        "Please select a scheduled study date."
+      );
+      return;
+    }
+    
+    setScheduledDateError("");
+  
+    setDueDateError("");
+  
     updateAssignment({
       ...assignment,
-      title,
+      title: title.trim(),
       dueDate,
+      scheduledDate,
       priority,
       startTime,
       duration,
     });
-
-    showToast(`Assignment "${title}" updated successfully!`, "success");
+  
+    showToast(
+      `Assignment "${title.trim()}" updated successfully!`,
+      "success"
+    );
+  
     onClose();
   };
+
+
 
   const handleDelete = () => {
     if (!confirm(`Delete assignment "${assignment.title}"?`)) return;
@@ -146,18 +175,68 @@ export default function AssignmentDetailModal({
             <div className="form-group">
 
               <label>
-                Due Date
+                Due Date <span aria-hidden="true">*</span>
               </label>
 
               <input
                 type="date"
+                required
                 value={formatDateForInput(dueDate)}
-                onChange={(e) =>
-                  setDueDate(e.target.value)
+                onChange={(e) => {
+                  setDueDate(e.target.value);
+                  setDueDateError("");
+                }}
+                aria-invalid={Boolean(dueDateError)}
+                aria-describedby={
+                  dueDateError ? "assignment-due-date-error" : undefined
                 }
               />
 
+              {dueDateError && (
+                <p
+                  id="assignment-due-date-error"
+                  className="form-error"
+                  role="alert"
+                >
+                  {dueDateError}
+                </p>
+              )}
+
             </div>
+
+            <div className="form-group">
+
+            <label>
+              Scheduled Study Date <span aria-hidden="true">*</span>
+            </label>
+
+            <input
+              type="date"
+              required
+              value={formatDateForInput(scheduledDate)}
+              onChange={(e) => {
+                setScheduledDate(e.target.value);
+                setScheduledDateError("");
+              }}
+              aria-invalid={Boolean(scheduledDateError)}
+              aria-describedby={
+                scheduledDateError
+                  ? "assignment-scheduled-date-error"
+                  : undefined
+              }
+            />
+
+            {scheduledDateError && (
+              <p
+                id="assignment-scheduled-date-error"
+                className="form-error"
+                role="alert"
+              >
+                {scheduledDateError}
+              </p>
+            )}
+
+          </div>
 
             <div className="form-group">
 

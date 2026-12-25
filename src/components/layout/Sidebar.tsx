@@ -30,9 +30,11 @@ export default function Sidebar({
     >
       ✕
     </button> */}
-
+      <div>
       <h2><IoSchoolSharp />  Student Portal</h2>
-
+      <p>Academic productivity</p>
+      </div>
+      
       <nav>
         <NavLink to="/dashboard"
          onClick={() => setSidebarOpen(false)}

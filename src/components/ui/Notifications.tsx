@@ -7,7 +7,7 @@ import {
   FiBell,
 } from "react-icons/fi";
 
-import { generateNotifications } from "../../utils/notificationEngine";
+
 import EmptyState from "../ui/EmptyState"
 
 export default function Notifications() {
@@ -15,50 +15,40 @@ export default function Notifications() {
   const ctx = useContext(AppContext);
   if (!ctx) return null;
 
-  const { activities, assignments, courses, student,clearActivities } = ctx;
+  const {
+    activities,
+    notifications: smartNotifications,
+    setNotifications,
+    clearActivities,
+    markActivityAsRead,
+  } = ctx;
 
   const [open, setOpen] = useState(false);
-
-  const [readNotifications, setReadNotifications ] = useState<string[]>([]);
+ 
 
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const smartNotifications = generateNotifications(assignments, courses, student);
-
-  const activityNotifications =
-    activities.map((activity) => ({
-      id: activity.id,
-
-      title:
-        activity.type
-          .charAt(0)
-          .toUpperCase() +
-        activity.type.slice(1),
-
-      message:
-        activity.message,
   
-      priority:
-        activity.type === "warning"
-          ? "warning"
-          : "good",
-  
-      createdAt:
-        activity.time,
-    }));
 
-   const notifications = [
-     ...smartNotifications,
-     ...activityNotifications,
-   ]
-
-  const unreadCount = 
-    notifications.filter(
+    const activePriorityNotifications =
+    smartNotifications.filter(
       (notification) =>
-        !readNotifications.includes(
-            notification.id
-          )
-    ).length;
+        notification.status === "active" &&
+        (
+          notification.priority === "critical" ||
+          notification.priority === "warning"
+        )
+    );
+  
+  const notifications = [
+    ...activePriorityNotifications,
+  ];
+
+
+  const unreadCount =
+  activePriorityNotifications.filter(
+    (notification) => !notification.read
+  ).length;
 
 
   // Close dropdown when clicking outside
@@ -79,21 +69,25 @@ export default function Notifications() {
   }, [open]);
 
 
-  const markAsRead = (
-    id:string
-  ) => {
-
-    if (
-      readNotifications.includes(id)
-    ) {
+  const markAsRead = (id: string) => {
+    const academicNotification = smartNotifications.some(
+      (notification) => notification.id === id
+    );
+  
+    if (academicNotification) {
+      setNotifications((prev) =>
+        prev.map((notification) =>
+          notification.id === id
+            ? { ...notification, read: true }
+            : notification
+        )
+      );
+  
       return;
     }
-
-    setReadNotifications(
-      (prev) => [...prev, id]
-    );
+  
+    markActivityAsRead(id);
   };
-
 
 
   const iconMap = {
@@ -122,19 +116,24 @@ export default function Notifications() {
         <div className="notif-panel">
 
           <div className="notif-header">
-            <h4>Notifications</h4>
+            <h4>Notification Panel</h4>
 
             <div className="notif-actions">
 
               <button
                 className="mark-read-btn"
-                onClick={() =>
-                  setReadNotifications(
-                    notifications.map(
-                      (n) => n.id
-                    )
-                  )
-                }
+                onClick={() => {
+                  setNotifications((prev) =>
+                    prev.map((notification) => ({
+                      ...notification,
+                      read: true,
+                    }))
+                  );
+                
+                  activities.forEach((activity) => {
+                    markActivityAsRead(activity.id);
+                  });
+                }}
               >
                 Mark All Read
               </button>
@@ -179,8 +178,15 @@ export default function Notifications() {
                         notif-item
                         ${notification.priority}
                         ${
-                          readNotifications.includes(
-                            notification.id
+                          (
+                            smartNotifications.some(
+                              (item) =>
+                                item.id === notification.id && item.read
+                            ) ||
+                            activities.some(
+                              (activity) =>
+                                activity.id === notification.id && activity.read
+                            )
                           )
                             ? "read"
                             : ""
@@ -205,13 +211,29 @@ export default function Notifications() {
 
                       <div>
 
-                        <strong>
+                      <div className="notif-item-heading">
+                          <strong>
+                            {notification.title}
+                          </strong>
 
-                          {
-                            notification.title
-                          }
-
-                        </strong>
+                          {(
+                            smartNotifications.some(
+                              (item) =>
+                                item.id === notification.id && item.read
+                            ) ||
+                            activities.some(
+                              (activity) =>
+                                activity.id === notification.id && activity.read
+                            )
+                          ) ? (
+                            <span className="notif-read-label">
+                              <FiCheckCircle />
+                              Read
+                            </span>
+                          ) : (
+                            <span className="notif-unread-dot" />
+                          )}
+                        </div>
 
                         <p>
 
@@ -246,3 +268,15 @@ export default function Notifications() {
     </div>
   );
 }
+
+
+
+
+
+  //  const unreadCount =
+  //  smartNotifications.filter(
+  //    (notification) => !notification.read
+  //  ).length +
+  //  activityNotifications.filter(
+  //    (activity) => !readActivityIds.includes(activity.id)
+  //  ).length;

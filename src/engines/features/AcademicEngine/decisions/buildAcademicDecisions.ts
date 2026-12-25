@@ -17,22 +17,33 @@ export function buildAcademicDecisions(
 
   const decisions: AcademicDecision[] = [];
 
+  const needsAttention =
+  analysis.academicStanding === "Needs Attention";
+
+  const declining =
+  analysis.momentum === "Declining";
+
   // 1. CRITICAL RISK DECISION
-  if (analysis.academicStanding === "Needs Attention" || analysis.momentum === "Declining") {
+  if (needsAttention || declining) {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "critical-academic-attention",
       type: "warning",
       priority: "critical",
       title: "Immediate Academic Attention Required",
-      description: "Your academic performance is declining and requires urgent action.",
-      action: "Review weakest course immediately",
+      description:
+      needsAttention && declining
+        ? "Your academic standing needs attention, and current performance indicators suggest a decline."
+        : needsAttention
+        ? "Your academic standing is below the desired range and requires attention."
+        : "Your current academic indicators suggest a decline in performance.",
+      action: "Review your academic performance and identify areas needing attention",
     });
   }
 
   // 2. OVERDUE ASSIGNMENTS DECISION
   if (core.overdueAssignments > 3) {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "overdue-assignment-backlog",
       type: "warning",
       priority: "high",
       title: "Backlog of Assignments",
@@ -44,7 +55,7 @@ export function buildAcademicDecisions(
   // 3. GOAL PROGRESS DECISION
   if (analysis.goalStatus === "Behind") {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "behind-academic-goals",
       type: "recommendation",
       priority: "high",
       title: "Behind on Academic Goals",
@@ -56,7 +67,7 @@ export function buildAcademicDecisions(
   // 4. PRODUCTIVITY DECISION
   if (analysis.consistency === "Needs Work") {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "low-study-consistency",
       type: "recommendation",
       priority: "medium",
       title: "Low Study Consistency",
@@ -71,7 +82,7 @@ export function buildAcademicDecisions(
     analysis.goalStatus !== "Behind"
   ) {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "stable-academic-performance",
       type: "success",
       priority: "low",
       title: "Stable Academic Performance",
@@ -83,7 +94,7 @@ export function buildAcademicDecisions(
   // 6. FALLBACK (if nothing triggered)
   if (decisions.length === 0) {
     decisions.push({
-      id: crypto.randomUUID(),
+      id: "stay-on-track",
       type: "recommendation",
       priority: "medium",
       title: "Stay on Track",

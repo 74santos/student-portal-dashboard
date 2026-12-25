@@ -159,28 +159,34 @@ export function countHighPriorityAssignments(
 
 
 
+
 export function sortAssignments(
     assignments: Assignment[]
-): Assignment[] {
-
-    const priorityOrder = {
-        overdue: 0,
-        today: 1,
-        upcoming: 2,
-        normal: 3,
+  ): Assignment[] {
+  
+    const priorityOrder: Record<
+      ReturnType<typeof getAssignmentStatus>,
+      number
+    > = {
+      overdue: 0,
+      today: 1,
+      upcoming: 2,
+      normal: 3,
+      none: 4,
+      invalid: 5,
     };
-
+  
     return [...assignments].sort((a, b) => {
-
-        if (a.completed && !b.completed) return 1;
-
-        if (!a.completed && b.completed) return -1;
-
-        const aStatus = getAssignmentStatus(a.dueDate);
-        const bStatus = getAssignmentStatus(b.dueDate);
-
-        return priorityOrder[aStatus] - priorityOrder[bStatus];
-
+  
+      // Completed assignments always appear last.
+      if (a.completed && !b.completed) return 1;
+      if (!a.completed && b.completed) return -1;
+  
+      const aStatus = getAssignmentStatus(a.dueDate);
+      const bStatus = getAssignmentStatus(b.dueDate);
+  
+      return priorityOrder[aStatus] - priorityOrder[bStatus];
+  
     });
-
-}
+  }
+  

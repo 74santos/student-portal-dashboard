@@ -21,7 +21,7 @@ export default function ActivityFeed() {
 
   if (!ctx) return null;
 
-  const { activities, clearActivities } = ctx;
+  const { activities, clearActivities, markActivityAsRead, } = ctx;
 
   const iconMap = {
     completed: <FiCheckCircle />,
@@ -55,49 +55,49 @@ export default function ActivityFeed() {
         ) : (
 
           activities
-          .slice(0,5)
+          .slice(0,5)    
           .map((activity) => (
-
             <div
               key={activity.id}
-              className={`activity-item ${activity.type}`}
-            >
-
-              <div className="activity-icon">
-
-                {
-                  iconMap[
-                    activity.type
-                  ]
+              className={`activity-item ${activity.type} ${activity.read ? "read" : "unread"}`}
+              onClick={() => markActivityAsRead(activity.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  markActivityAsRead(activity.id);
                 }
-
+              }}
+            >
+              <div className="activity-icon">
+                {iconMap[activity.type]}
               </div>
 
               <div className="activity-content">
+                <div className="activity-content-heading">
+                  <p>{activity.message}</p>
 
-                <p>
-                  {activity.message}
-                </p>
+                  {activity.read ? (
+                    <span className="activity-read-label">
+                      <FiCheckCircle /> Read
+                    </span>
+                  ) : (
+                    <span className="activity-unread-label">
+                      Unread
+                    </span>
+                  )}
+                </div>
 
                 <span>
-
                   {formatDistanceToNow(
                     new Date(activity.time),
-                    {
-                      addSuffix: true,
-                    }
+                    { addSuffix: true }
                   )}
-
                 </span>
-
-              
-
               </div>
-
             </div>
-
           ))
-
         )}
 
       </div>

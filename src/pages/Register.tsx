@@ -13,7 +13,6 @@ import type { StudentPortalAccount } from "../types/studentPortalAccount";
 import {
   getStudentPortalAccounts,
   saveStudentPortalAccounts,
-  findStudentPortalAccountByEmail,
  
 } from "../utils/studentPortalAccounts";
 
@@ -50,7 +49,6 @@ export default function Register() {
   if (!ctx) return null;
 
   const {
-    setIsAuthenticated,
     setUser,
     setStudent,
   } = ctx;
@@ -103,7 +101,11 @@ export default function Register() {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    const existingAccount = findStudentPortalAccountByEmail(normalizedEmail);
+    const existingAccount = accounts.find(
+      account =>
+        account.user.email.trim().toLowerCase() ===
+        normalizedEmail
+    );
 
 
 
@@ -195,7 +197,6 @@ export default function Register() {
 
     setUser(user);
     setStudent(newStudent);
-    setIsAuthenticated(true);
 
     navigate("/dashboard");
   };

@@ -21,7 +21,7 @@ export default function StatsCard({
 
   const { secure } = ctx;
 
-  const { title, value, trend, icon, color } = stat;
+  const { title, value, trend, trendStatus, icon, color } = stat;
 
   const Icon = metricIconMap[icon];
 
@@ -45,11 +45,7 @@ export default function StatsCard({
 
       {trend && (
         <p
-          className={
-            trend.includes("+")
-              ? "trend up"
-              : "trend down"
-          } 
+        className={`stats-card-trend trend ${trendStatus}`}
         >
           {trend}
         </p>

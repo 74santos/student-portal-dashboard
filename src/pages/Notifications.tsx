@@ -6,7 +6,9 @@ from "../context/AppContext";
 import NotificationCard
 from "../components/notifications/NotificationCard";
 
-
+import {
+  FiCheckCircle,
+} from "react-icons/fi";
 
 export default function Notifications() {
 
@@ -17,9 +19,23 @@ export default function Notifications() {
 
   const {
     notifications,
+    setNotifications,
     activities,
+    markActivityAsRead,
     student,
   } = ctx;
+
+
+
+  const markAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((notification) =>
+        notification.id === id
+          ? { ...notification, read: true }
+          : notification
+      )
+    );
+  };
 
   
 
@@ -36,24 +52,22 @@ if (!student) {
   );
 }
 
-  const criticalCount =
-  notifications.filter(
-    (n) =>
-      n.priority ===
-      "critical"
-  ).length;
-  
-const warningCount =
-  notifications.filter(
-    (n) =>
-      n.priority ===
-      "warning"
-  ).length;
+const activeNotifications = notifications.filter(
+  (notification) => notification.status === "active"
+);
 
-  const unreadCount =
-  notifications.filter(
-    (n) => !n.read
-  ).length;
+
+const criticalCount = activeNotifications.filter(
+  (n) => n.priority === "critical"
+).length;
+
+const warningCount = activeNotifications.filter(
+  (n) => n.priority === "warning"
+).length;
+
+const unreadCount = activeNotifications.filter(
+  (n) => !n.read
+).length;
 
 
 
@@ -108,14 +122,14 @@ const warningCount =
 
 
       <div className="notification-summary">
-
         <h2>
-
-          {unreadCount} Unread Notifications
-
-        </h2>
-
-      </div>
+          {unreadCount === 0
+            ? "You're all caught up! No unread notifications."
+            : unreadCount === 1
+              ? "1 Unread Notification"
+              : `${unreadCount} Unread Notifications`}
+          </h2>
+  </div>
 
       <div className="notification-filters">
 
@@ -158,7 +172,7 @@ const warningCount =
         <div className="overview-card">
 
           <h3>
-            {notifications.length}
+          {activeNotifications.length}
           </h3>
 
           <span>
@@ -200,45 +214,52 @@ const warningCount =
 
             <NotificationCard
               key={notification.id}
-              notification={
-                notification
-              }
+              notification={notification}
+              onMarkAsRead={markAsRead}
             />
-
           )
         )}
 
       </div>
 
 
+     
       <section className="activity-section">
+        <h2>Recent Activity</h2>
 
-        <h2>
-          Recent Activity
-        </h2>
+        {activities.slice(0, 5).map((activity) => (
+          <div
+            key={activity.id}
+            className={`activity-row ${activity.read ? "read" : "unread"}`}
+            role="button"
+            tabIndex={0}
+            onClick={() => markActivityAsRead(activity.id)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                markActivityAsRead(activity.id);
+              }
+            }}
+          >
+            <div className="activity-row-heading">
+              <strong>{activity.type}</strong>
 
-        {activities
-          .slice(0, 10)
-          .map((activity) => (
-
-            <div
-              key={activity.id}
-              className="activity-row"
-            >
-
-              <strong>
-                {activity.type}
-              </strong>
-
-              <p>
-                {activity.message}
-              </p>
-
+              {activity.read ? (
+                <span className="activity-read-label">
+                  <FiCheckCircle /> Read
+                </span>
+              ) : (
+                <span className="activity-unread-label">
+                  Unread
+                </span>
+              )}
             </div>
 
+            <p>{activity.message}</p>
+          </div>
         ))}
-
       </section>
+
 
     </div>
 

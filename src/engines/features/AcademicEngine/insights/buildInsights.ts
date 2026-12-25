@@ -1,5 +1,3 @@
-
-
 import type {
   AcademicInsight,
   AcademicAnalysis,
@@ -39,16 +37,14 @@ if (metrics.completionRate >= 90) {
 
   strengths.push({
 
-      id: crypto.randomUUID(),
+      id: "excellent-completion",
 
       type: "strength",
 
       title: "Excellent Completion",
 
       description:
-          "Assignments are consistently completed on time.",
-
-      confidence: 96,
+          "At least 90% of assignments have been completed.",
 
       importance: "high",
 
@@ -60,16 +56,14 @@ if (metrics.productivityScore >= 80) {
 
   strengths.push({
 
-      id: crypto.randomUUID(),
+      id: "high-productivity",
 
       type: "strength",
 
       title: "High Productivity",
 
       description:
-          "Study productivity is above average.",
-
-      confidence: 90,
+          "Your current productivity score indicates strong performance.",
 
       importance: "medium",
 
@@ -81,16 +75,14 @@ if (analysis.goalStatus === "Ahead") {
 
   strengths.push({
 
-      id: crypto.randomUUID(),
+      id: "ahead-of-academic-goal",
 
       type: "achievement",
 
       title: "Ahead of Academic Goal",
 
       description:
-          "You're exceeding your GPA target.",
-
-      confidence: 95,
+          "Your estimated academic performance is currently above your target.",
 
       importance: "high",
 
@@ -102,16 +94,14 @@ if (metrics.riskLevel === "Low") {
 
   strengths.push({
 
-    id: crypto.randomUUID(),
+    id: "low-academic-risk",
 
     type: "trend",
 
     title: "Low Academic Risk",
 
     description:
-      "Current academic performance is stable.",
-
-    confidence: 88,
+      "Current academic indicators suggest a relatively low level of risk.",
 
     importance: "medium",
 
@@ -125,7 +115,7 @@ if (metrics.riskLevel === "High") {
 
   weaknesses.push({
 
-      id: crypto.randomUUID(),
+      id: "academic-risk",
 
       type: "warning",
 
@@ -134,30 +124,31 @@ if (metrics.riskLevel === "High") {
       description:
           "Current performance indicates elevated academic risk.",
 
-      confidence: 94,
-
       importance: "critical",
 
   });
 
 }
 
-if (core.weakestCourse) {
+const weakestCourse = core.rankings.find(
+  (ranking) =>
+    ranking.course.id === core.weakestCourse?.id
+);
+
+if (weakestCourse?.status === "Needs Attention") {
 
   weaknesses.push({
 
-      id: crypto.randomUUID(),
+    id: "lowest-performing-course",
 
-      type: "warning",
+    type: "warning",
 
-      title: "Lowest Performing Course",
+    title: "Lowest Performing Course",
 
-      description:
-          `${core.weakestCourse.name} requires additional attention.`,
+    description:
+      `${weakestCourse.course.name} requires additional attention.`,
 
-      confidence: 89,
-
-      importance: "high",
+    importance: "high",
 
   });
 
@@ -168,7 +159,7 @@ if (metrics.overdueAssignments > 0) {
 
   weaknesses.push({
 
-      id: crypto.randomUUID(),
+      id: "overdue-work",
 
       type: "warning",
 
@@ -177,7 +168,6 @@ if (metrics.overdueAssignments > 0) {
       description:
           `${metrics.overdueAssignments} assignment(s) are overdue.`,
 
-      confidence: 98,
 
       importance: "critical",
 
@@ -189,7 +179,7 @@ if (analysis.goalStatus === "Behind") {
 
   weaknesses.push({
 
-    id: crypto.randomUUID(),
+    id: "behind-target-gpa",
 
     type: "warning",
 
@@ -197,8 +187,6 @@ if (analysis.goalStatus === "Behind") {
 
     description:
       "Current forecast is below your target GPA.",
-
-    confidence: 89,
 
     importance: "high",
 

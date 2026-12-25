@@ -4,8 +4,8 @@ import {
 
 import { useContext } from "react";
 import { AppContext }from "../../context/AppContext"
-import {  formatCurrentHour } from "../../utils/date"
-
+import { formatCurrentHour } from "../../utils/date"
+import { formatDuration } from "../../utils/time";
 
 import {
   buildCalendarEvents,
@@ -261,7 +261,7 @@ export default function WeeklyCalendar({
 
                       {event.duration && (
                         <small>
-                          {event.duration} mins
+                          {formatDuration(event.duration ?? 60)}
                         </small>
                       )}
 
