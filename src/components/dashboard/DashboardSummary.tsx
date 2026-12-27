@@ -14,30 +14,17 @@ export default function DashboardSummary() {
     snapshot,
   } = ctx;
 
-  const metrics = snapshot.metrics;
-
-  const {
-    overdueAssignments,
-    averageProgress,
-  } = metrics;
-
-  const overdue = overdueAssignments;
-  const avgProgress = averageProgress;
-
-  const health =
-    overdue > 3
-      ? "Needs Attention"
-      : avgProgress > 75
-      ? "Strong"
-      : "Moderate";
+  const health = snapshot.analysis.academicStanding;
 
   const description =
-    health === "Strong"
-      ? "You're maintaining strong academic progress across your courses."
-      : health === "Moderate"
-      ? "Your performance is steady, but there are opportunities to improve."
-      : "Immediate attention is recommended to stay on track.";
-
+  health === "Excellent"
+    ? "You're performing exceptionally well across your academic work."
+    : health === "Strong"
+    ? "You're maintaining strong academic progress across your courses."
+    : health === "Moderate"
+    ? "Your performance is steady, but there are opportunities to improve."
+    : "Immediate attention is recommended to stay on track.";
+    
   /*
    * Find the next incomplete assignment.
    * Completed assignments should not become the student's

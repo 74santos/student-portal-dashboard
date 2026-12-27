@@ -9,20 +9,6 @@ export default function AcademicHealth() {
 
   if (!ctx) return null;
 
-  // const {
-  //   student,
-  //   assignments,
-  //   courses,
-  //   activities,
-  // } = ctx;
-
-  // const snapshot =
-  // buildAcademicSnapshot(
-  //   student,
-  //   courses,
-  //   assignments,
-  //   activities
-  // );
 
   const {snapshot} = ctx;
 
