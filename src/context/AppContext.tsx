@@ -26,6 +26,9 @@ import type { DashboardModel } from "../engines/features/DashboardEngine/types";
 import type { AnalyticsModel } from "../engines/features/AnalyticsEngine/types";
 import type {AssignmentModel} from "../engines/features/AssignmentEngine/types"
 
+// import type { AcademicHistoryPoint } from "../types/academicHistory";
+// import { updateAcademicHistory } from "../utils/academicHistory";
+
 import {
   generateNotifications,
 } from "../utils/notificationEngine";
@@ -371,6 +374,9 @@ const updateSecure = (value: boolean) => {
     }
 
   });
+
+  // const [academicHistory, setAcademicHistory] =
+  // useState<AcademicHistoryPoint[]>([]);
 
 
   // This is simply our safety flag:
