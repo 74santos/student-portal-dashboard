@@ -26,8 +26,8 @@ import type { DashboardModel } from "../engines/features/DashboardEngine/types";
 import type { AnalyticsModel } from "../engines/features/AnalyticsEngine/types";
 import type {AssignmentModel} from "../engines/features/AssignmentEngine/types"
 
-// import type { AcademicHistoryPoint } from "../types/academicHistory";
-// import { updateAcademicHistory } from "../utils/academicHistory";
+import type { AcademicHistoryPoint } from "../types/academicHistory";
+import { updateAcademicHistory } from "../utils/academicHistory";
 
 import {
   generateNotifications,
@@ -84,11 +84,10 @@ type AppContextType = {
     React.SetStateAction<NotificationItem[]>
   >;
 
+  academicHistory: AcademicHistoryPoint[];
 
   courses: Course[];
   addCourse: (course: Course) => void;
-
-
 
   activities: Activity[];
 
@@ -375,8 +374,8 @@ const updateSecure = (value: boolean) => {
 
   });
 
-  // const [academicHistory, setAcademicHistory] =
-  // useState<AcademicHistoryPoint[]>([]);
+  const [academicHistory, setAcademicHistory] =
+  useState<AcademicHistoryPoint[]>([]);
 
 
   // This is simply our safety flag:
@@ -406,7 +405,25 @@ const updateSecure = (value: boolean) => {
       ]
     );
 
+    useEffect(() => {
+      if (!user || hydratedUserId !== user.id) {
+        return;
+      }
     
+      setAcademicHistory((previousHistory) =>
+        updateAcademicHistory(previousHistory, {
+          completion: snapshot.metrics.completionRate,
+          productivity: snapshot.metrics.productivityScore,
+          overallScore: snapshot.metrics.overallScore,
+        })
+      );
+    }, [
+      user,
+      hydratedUserId,
+      snapshot.metrics.completionRate,
+      snapshot.metrics.productivityScore,
+      snapshot.metrics.overallScore,
+    ]);  
     
   const dashboard = useMemo(() =>
 
@@ -712,6 +729,18 @@ const assignmentModel = useMemo (
   }, [activities, user, hydratedUserId]);
 
 
+  useEffect(() => {
+    if (!user || hydratedUserId !== user.id) {
+      return;
+    }
+  
+    localStorage.setItem(
+      getUserStorageKey("academicHistory", user.id),
+      JSON.stringify(academicHistory)
+    );
+  }, [academicHistory, user, hydratedUserId]);
+
+
 
   useEffect(() => {
     if (!user) return;
@@ -760,13 +789,12 @@ const assignmentModel = useMemo (
   useEffect(() => {
     if (!user) {
       setHydratedUserId(null);
-  
       setStudent(mockStudent);
       setCourses(mockCourses);
       setAssignments(mockAssignments);
       setActivities([]);
       setNotifications([]);
-  
+      setAcademicHistory([]);
       return;
     }
   
@@ -881,6 +909,28 @@ const assignmentModel = useMemo (
       setNotifications(
         getValidNotifications(parsedNotifications)
       );
+
+      // -----------------------------
+      // Academic History
+      // -----------------------------
+
+      const savedHistory = localStorage.getItem(
+        getUserStorageKey("academicHistory", userId)
+      );
+
+      let parsedHistory: unknown = [];
+
+      if (savedHistory) {
+        try {
+          parsedHistory = JSON.parse(savedHistory);
+        } catch (error) {
+          console.error("Failed to parse academic history:", error);
+        }
+      }
+
+      setAcademicHistory(
+        Array.isArray(parsedHistory) ? parsedHistory : []
+      );
   
   
       // -----------------------------
@@ -901,7 +951,7 @@ const assignmentModel = useMemo (
       setAssignments(mockAssignments);
       setActivities([]);
       setNotifications([]);
-
+      setAcademicHistory([]);
       setHydratedUserId(null);
     }
   
@@ -958,8 +1008,8 @@ const assignmentModel = useMemo (
         setUser,
         student,
         setStudent,
-
         snapshot,
+        academicHistory,
         dashboard,
         analytics,
         assignmentModel,

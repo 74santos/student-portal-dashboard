@@ -11,6 +11,11 @@ import type {
   AcademicMetrics,
 } from "../../engines/features/AcademicEngine/types";
 
+import { useContext } from "react";
+import { AppContext } from "../../context/AppContext";
+
+import { format, parseISO } from "date-fns";
+
 interface ProgressTrendProps {
   metrics: AcademicMetrics;
 }
@@ -19,18 +24,26 @@ export default function ProgressTrendChart({
   metrics,
 }: ProgressTrendProps) {
 
+  const context = useContext(AppContext);
+
+  if (!context) {
+    throw new Error(
+      "ProgressTrendChart must be used within AppProvider"
+    );
+  }
+  
+  const { academicHistory } = context;
+
   const {
     productivityScore,
     completionRate,
   } = metrics;
 
-  const currentTrendData = [
-    {
-      week: "Current",
-      completion: completionRate,
-      productivity: productivityScore,
-    },
-  ];
+  const trendData = academicHistory.map((point) => ({
+    date: point.date,
+    completion: point.completion,
+    productivity: point.productivity,
+  }));
 
   return (
     <section className="dashboard-card">
@@ -40,7 +53,7 @@ export default function ProgressTrendChart({
         <h2>Academic Trends</h2>
 
         <p>
-          Current academic performance
+          Academic performance over time
         </p>
 
       </div>
@@ -59,40 +72,62 @@ export default function ProgressTrendChart({
 
       </div>
 
-      <ResponsiveContainer
-        width="100%"
-        height={300}
-      >
+      {trendData.length > 0 ? (
 
-        <LineChart data={currentTrendData}>
+        <ResponsiveContainer
+          width="100%"
+          height={300}
+        >
 
-          <XAxis dataKey="week" />
+          <LineChart data={trendData}>
 
-          <YAxis domain={[0, 100]} />
-
-          <Tooltip />
-
-          <Line
-            type="monotone"
-            dataKey="completion"
-            name="Completion"
-            dot={{ r: 6 }}
+          <XAxis
+            dataKey="date"
+            tickFormatter={(date) =>
+              format(parseISO(date), "MMM d")
+            }
           />
 
-          <Line
-            type="monotone"
-            dataKey="productivity"
-            name="Productivity"
-            dot={{ r: 6 }}
-          />
+            <YAxis domain={[0, 100]} />
 
-        </LineChart>
+            <Tooltip
+              labelFormatter={(date) =>
+                format(parseISO(String(date)), "MMMM d, yyyy")
+              }
+            />
 
-      </ResponsiveContainer>
+            <Line
+              type="monotone"
+              dataKey="completion"
+              name="Completion"
+              dot={{ r: 6 }}
+            />
+
+            <Line
+              type="monotone"
+              dataKey="productivity"
+              name="Productivity"
+              dot={{ r: 6 }}
+            />
+
+          </LineChart>
+
+        </ResponsiveContainer>
+
+      ) : (
+
+        <p>
+          No academic history available yet.
+        </p>
+
+      )}
 
       <small>
-        Historical trends will appear as performance
-        snapshots are collected.
+
+        {trendData.length < 2
+          ? "Historical trends will develop as daily snapshots are collected."
+          : "Showing recorded daily academic performance."}
+
       </small>
 
     </section>
