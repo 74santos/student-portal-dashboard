@@ -70,7 +70,8 @@ export function buildAcademicMetrics(
 
 
   // Scores
-  const attendance = 94;
+  const attendance = null;
+  // const attendance = 94;
   // TODO:
  // Replace with real attendance tracking
 
@@ -78,9 +79,8 @@ export function buildAcademicMetrics(
  const clampScore = (score: number) =>
   Math.max(0, Math.min(100, Math.round(score)));
 
-
   const healthScore = clampScore(
-    (completionRate + averageProgress + attendance) / 3
+    (completionRate + averageProgress) / 2
   );
 
   const activityScore =
@@ -91,22 +91,15 @@ export function buildAcademicMetrics(
 
 
   const productivityScore = clampScore(
-    completionRate * 0.4 +
-    averageProgress * 0.3 +
-    activityScore -
+    completionRate * 0.6 +
+    averageProgress * 0.4 -
     overdueAssignments * 5
   );
 
 
-
-  const overallScore =
-  Math.round(
-    (
-      healthScore +
-      productivityScore +
-      averageProgress +
-      completionRate
-    ) / 4
+  const overallScore = clampScore(
+    healthScore * 0.4 +
+    productivityScore * 0.6
   );
 
 
@@ -142,10 +135,11 @@ export function buildAcademicMetrics(
   
   
  // Trend. // Weighted productivity model
-  const momentumScore =
-  completionRate * 5 +
-  averageProgress -
-  overdueAssignments * 10;
+ const momentumScore = clampScore(
+  completionRate * 0.6 +
+  averageProgress * 0.4 -
+  overdueAssignments * 10
+);
 
 
   const momentum =
@@ -156,12 +150,46 @@ export function buildAcademicMetrics(
     : "Declining";
 
 
-  const studyConsistency =
-    activities.length >= 10
-      ? "Strong"
-      : activities.length >= 5
-      ? "Moderate"
-      : "Needs Work";
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+    
+    const sevenDaysAgo = new Date(today);
+    
+    sevenDaysAgo.setDate(
+      sevenDaysAgo.getDate() - 6
+    );
+    
+    const activeDays = new Set(
+      activities
+        .filter((activity) => {
+          if (activity.type !== "completed") {
+            return false;
+          }
+    
+          const date = new Date(activity.time);
+    
+          return (
+            !Number.isNaN(date.getTime()) &&
+            date >= sevenDaysAgo &&
+            date < new Date(
+              today.getFullYear(),
+              today.getMonth(),
+              today.getDate() + 1
+            )
+          );
+        })
+        .map((activity) =>
+          new Date(activity.time).toDateString()
+        )
+    ).size;
+    
+    const studyConsistency =
+      activeDays >= 5
+        ? "Strong"
+        : activeDays >= 3
+          ? "Moderate"
+          : "Needs Work";
 
 
     const metrics: AcademicMetrics = {

@@ -3,6 +3,8 @@ import { useContext } from "react";
 import { AppContext }
 from "../../context/AppContext";
 
+import { getAssignmentStatus, parseLocalDate, } from "../../utils/date";
+
 export default function TodaysFocus() {
 
   const ctx =
@@ -15,12 +17,11 @@ export default function TodaysFocus() {
   } = ctx;
 
   const overdue =
-    assignments.filter(
-      (a) =>
-        !a.completed &&
-        new Date(a.dueDate) <
-        new Date()
-    );
+  assignments.filter(
+    (a) =>
+      !a.completed &&
+      getAssignmentStatus(a.dueDate) === "overdue"
+  );
 
   const highPriority =
     assignments.filter(
@@ -29,13 +30,17 @@ export default function TodaysFocus() {
         a.priority === "high"
     );
 
-  const nextTask =
+    const nextTask =
     assignments
       .filter((a) => !a.completed)
+      .map((a) => ({
+        ...a,
+        date: parseLocalDate(a.dueDate),
+      }))
+      .filter((a) => !isNaN(a.date.getTime()))
       .sort(
         (a, b) =>
-          new Date(a.dueDate).getTime() -
-          new Date(b.dueDate).getTime()
+          a.date.getTime() - b.date.getTime()
       )[0];
 
   return (
@@ -87,9 +92,7 @@ export default function TodaysFocus() {
           <p>
             Due:
             {" "}
-            {new Date(
-              nextTask.dueDate
-            ).toLocaleDateString()}
+            {nextTask.date.toLocaleDateString()}
           </p>
 
         </div>

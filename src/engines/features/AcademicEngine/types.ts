@@ -124,7 +124,7 @@ export interface TrendMetrics {
       | "Moderate"
       | "Needs Work";
 
-  attendance:number;
+  attendance: number | null;
 
 }
 

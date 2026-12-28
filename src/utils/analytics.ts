@@ -1,7 +1,7 @@
 import type { Assignment }
 from "../types";
 
-
+import { getAssignmentStatus } from "./date";
 
 export function getCompletionRate(
   assignments: Assignment[]
@@ -26,28 +26,11 @@ export function getCompletionRate(
 export function getOverdueAssignments(
   assignments: Assignment[]
 ) {
-
-  const today = new Date();
-
-  today.setHours(0, 0, 0, 0);
-
   return assignments.filter(
-    (assignment) => {
-
-      if (assignment.completed) {
-        return false;
-      }
-
-      const dueDate =
-        new Date(assignment.dueDate);
-
-      dueDate.setHours(0, 0, 0, 0);
-
-      return dueDate < today;
-
-    }
+    (assignment) =>
+      !assignment.completed &&
+      getAssignmentStatus(assignment.dueDate) === "overdue"
   ).length;
-
 }
 
 
