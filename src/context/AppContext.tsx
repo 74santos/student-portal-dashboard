@@ -389,21 +389,23 @@ const updateSecure = (value: boolean) => {
   const initializedNotificationsUserId = useRef<string | null>(null);
 
 
-    const snapshot = useMemo(
-      () =>
-        buildAcademicSnapshot(
-          student,
-          courses,
-          assignments,
-          activities
-        ),
-      [
+  const snapshot = useMemo(
+    () =>
+      buildAcademicSnapshot(
         student,
         courses,
         assignments,
-        activities
-      ]
-    );
+        activities,
+        academicHistory
+      ),
+    [
+      student,
+      courses,
+      assignments,
+      activities,
+      academicHistory
+    ]
+  );
 
     useEffect(() => {
       if (!user || hydratedUserId !== user.id) {

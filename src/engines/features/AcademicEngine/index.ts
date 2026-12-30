@@ -1,5 +1,6 @@
 import type { Assignment, Course, Activity } from "../../../types";
 import type { StudentProfile } from "../../../types/student";
+import type { AcademicHistoryPoint } from "../../../types/academicHistory";
 import type { AcademicSnapshot } from "./types";
 
 
@@ -19,8 +20,9 @@ export function buildAcademicSnapshot(
     student: StudentProfile,
     courses: Course[],
     assignments: Assignment[],
-    activities: Activity[]
-): AcademicSnapshot {
+    activities: Activity[],
+    history: AcademicHistoryPoint[] = []
+  ): AcademicSnapshot {
 
     //────────────────────────────────────
     // Stage 1 — Metrics
@@ -39,7 +41,8 @@ export function buildAcademicSnapshot(
     const core = analyzeAcademicCore(
         metrics,
         courses,
-        assignments
+        assignments,
+        history
     );
 
     //────────────────────────────────────

@@ -14,7 +14,6 @@ interface PerformanceSummaryProps {
 export default function PerformanceSummary({
   metrics,
   analysis,
-  summary,
 }: PerformanceSummaryProps ) {
 
 
@@ -28,11 +27,10 @@ export default function PerformanceSummary({
   const {
     academicStanding,
     focusCourse,
+    momentum,
   } = analysis;
 
-  const {
-    weakestCourse
-  } = summary;
+ 
 
  
   return (
@@ -83,8 +81,13 @@ export default function PerformanceSummary({
         <div className="performance-item">
           <span>Focus Area</span>
           <strong>
-            {focusCourse?.name ?? weakestCourse?.name ?? "None"}
+            {focusCourse?.name ?? "No course requires attention"}
           </strong>
+        </div>
+
+        <div className="performance-item performance-momentum">
+          <span>Academic Momentum</span>
+          <strong>{momentum}</strong>
         </div>
 
       </div>

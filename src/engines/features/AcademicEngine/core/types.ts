@@ -78,21 +78,17 @@ export interface PerformanceCore {
 
 
 export interface TrendCore {
-
   improving: boolean;
-
   declining: boolean;
-
   stable: boolean;
 
   momentumDirection:
-
     | "Improving"
     | "Stable"
-    | "Declining";
+    | "Declining"
+    | "Collecting Data";
 
- trendSummary: string;
-
+  trendSummary: string;
 }
 
 

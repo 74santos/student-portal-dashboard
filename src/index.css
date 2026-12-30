@@ -1826,6 +1826,11 @@ nav a.active::before {
   border: 1px solid var(--border);
 }
 
+.performance-momentum {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
 .performance-item span {
   display: block;
   font-size: 0.8rem;

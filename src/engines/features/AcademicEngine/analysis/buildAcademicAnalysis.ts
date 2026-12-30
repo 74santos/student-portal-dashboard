@@ -32,7 +32,11 @@ export function buildAcademicAnalysis(
         : "Behind";
 
     const focusCourse =
-      core.weakestCourse;
+      core.rankings
+        .filter(
+          (item) => item.status === "Needs Attention"
+        )
+        .at(-1)?.course ?? null;
   
     const consistency =
       metrics.studyConsistency;
@@ -40,16 +44,7 @@ export function buildAcademicAnalysis(
     const workload =
       metrics.workloadLevel;
   
-    const momentum =
-      metrics.momentum === "Improving"
-  
-          ? "Improving"
-  
-          : metrics.momentum === "Consistent"
-  
-          ? "Stable"
-  
-          : "Declining";
+      const momentum = core.momentumDirection;
 
       
   

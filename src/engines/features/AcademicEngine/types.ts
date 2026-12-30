@@ -234,7 +234,8 @@ export type AcademicStanding =
 export type AcademicMomentum =
     | "Improving"
     | "Stable"
-    | "Declining";
+    | "Declining"
+    | "Collecting Data";
 
 export type AcademicWorkload =
     | "Light"

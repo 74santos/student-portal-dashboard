@@ -1,28 +1,25 @@
 import type { Assignment,  Course } from "../../../../types";
+import type { AcademicHistoryPoint } from "../../../../types/academicHistory";
 
 import type {  AcademicMetrics } from "../types";
-
 import type { AcademicCoreAnalysis } from "./types"
-
 import { buildCourseCore } from "./buildCourseCore";
-
 import { buildAssignmentCore } from "./buildAssignmentCore";
-
 import { buildPerformanceCore } from "./buildPerformanceCore";
-
 import { buildTrendCore } from "./buildTrendCore";
 
 
 export function analyzeAcademicCore(
   metrics: AcademicMetrics,
   courses: Course[],
-  assignments: Assignment[]
+  assignments: Assignment[],
+  history: AcademicHistoryPoint[] = []
 ): AcademicCoreAnalysis {
 
   const course = buildCourseCore(courses, assignments);
   const assignment = buildAssignmentCore(assignments);
   const performance = buildPerformanceCore(courses, metrics);
-  const trend = buildTrendCore(metrics);
+  const trend = buildTrendCore(metrics, history);
 
 
 

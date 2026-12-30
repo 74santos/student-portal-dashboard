@@ -14,7 +14,7 @@ export type AcademicAIContext = {
   academic: {
     workload: "Light" | "Moderate" | "Heavy";
     goalStatus: "Ahead" | "On Track" | "Behind";
-    momentum: "Improving" | "Stable" | "Declining";
+    momentum: "Improving" | "Stable" | "Declining" | "Collecting Data";
   };
 };
 

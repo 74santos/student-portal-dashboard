@@ -124,8 +124,10 @@ export default function ProgressTrendChart({
 
       <small>
 
-        {trendData.length < 2
-          ? "Historical trends will develop as daily snapshots are collected."
+      {trendData.length === 0
+        ? "No academic history has been recorded yet."
+        : trendData.length === 1
+          ? "Collecting data. A second daily snapshot is needed to identify a trend."
           : "Showing recorded daily academic performance."}
 
       </small>
